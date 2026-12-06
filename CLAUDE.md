@@ -58,10 +58,11 @@ package and no test that pins it.
 
 ## Repo mechanics
 
-- **Default branch is `main`, and it requires a PR.** `origin/master` also exists and is
-  **two commits ahead** of `main` (`llms.txt` and a README status badge), and a checkout
-  may be sitting on `master`. The language repo's notes still say "branch `master`".
-  Branch from `origin/main`; do not reconcile the two without asking the user.
+- **Default branch is `main`, and it requires a PR.** `origin/master` also exists: its two
+  extra commits (`llms.txt` and a README status line) were carried onto `main`, corrected,
+  by the `docs-sweep` PR, so it holds nothing `main` lacks once that merges, and a checkout
+  may still be sitting on `master`. The language repo's notes still say "branch `master`".
+  Branch from `origin/main`; do not delete `master` without asking the user.
 - Branch, PR, the user merges. Commit with the
   `Co-Authored-By: Claude <model you are running> <noreply@anthropic.com>` trailer.
 - A commit or PR body with `fix`/`close`/`resolve` before `#N` closes issue N on merge,
