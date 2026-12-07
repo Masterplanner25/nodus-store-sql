@@ -51,6 +51,13 @@ has moved on it raises `OptimisticLockError`. Through 0.1.0 a missing run also
 raised `OptimisticLockError` (#3). `set_status` is a `get` followed by `update`.
 Both errors subclass `SqlStoreError`.
 
+**Datetimes are stored and returned as aware UTC**, on every database. A value
+you write with another offset is converted (same instant), and a naive one is
+taken to be UTC. Query arguments such as `list_pending(due_before=...)` are
+converted the same way. Through 0.1.0, SQLite stored a datetime with its offset
+dropped and returned it naive: a record didn't read back equal to the one written,
+and a value written as `14:00+02:00` came back as `14:00` (#4).
+
 `create_all()` is a development bootstrap. There are no migrations (no Alembic);
 manage schema changes yourself in production.
 

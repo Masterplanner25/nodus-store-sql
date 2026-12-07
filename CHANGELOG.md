@@ -13,8 +13,28 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 catches their base, `SqlStoreError`, is unaffected. Under the README's Compatibility
 rules, a different error makes the next release a minor (0.2.0).
 
+**On SQLite, datetimes now come back aware (UTC)** (#4), where they came back naive.
+Code that compared a read-back value with a naive datetime (`datetime.utcnow()`, say)
+will now raise `TypeError`; compare with an aware one (`datetime.now(timezone.utc)`)
+instead. PostgreSQL already returned aware values.
+
 ### Fixed
 
+- **#4: on SQLite, timezone-aware datetimes were read back naive, and stored as the
+  wrong instant if not in UTC.** Every datetime column is `DateTime(timezone=True)`,
+  but SQLite stores a datetime as text with its offset dropped. So a record didn't
+  read back equal to the one written, arithmetic against an aware value raised
+  `TypeError`, and `14:00+02:00` was stored and read back as `14:00`, two hours off and
+  compared wrongly against UTC values (in `list_pending(due_before=...)`, for one).
+  Every datetime column now uses `UTCDateTime`, a `TypeDecorator` in `orm.py`:
+  - on write, it converts an aware value to UTC and takes a naive one as UTC;
+  - on read, it attaches UTC to a naive value and converts an aware one to UTC;
+  - query parameters compared with these columns go through the same conversion.
+
+  This covers the sync and async stores, which share the models. The column type
+  underneath is unchanged, so **no migration is needed**. Rows already written from a
+  non-UTC value can't be corrected, since the offset was never stored. The stores' own
+  timestamps were always UTC, so only caller-supplied non-UTC values are affected.
 - **#3: `RunStore.update()` on a missing run raised `OptimisticLockError`.** The update
   is `UPDATE ... WHERE run_id = ? AND version = ?`, and any `rowcount != 1` was treated
   as a lost race, so "no such run" read as "someone else updated it". A caller retrying
