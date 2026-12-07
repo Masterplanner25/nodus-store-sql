@@ -13,6 +13,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 catches their base, `SqlStoreError`, is unaffected. Under the README's Compatibility
 rules, a different error makes the next release a minor (0.2.0).
 
+**On SQLite, datetimes now come back aware (UTC)** (#4), where they came back naive.
+Code that compared a read-back value with a naive datetime (`datetime.utcnow()`, say)
+will now raise `TypeError`; compare with an aware one (`datetime.now(timezone.utc)`)
+instead. PostgreSQL already returned aware values.
+
 ### Fixed
 
 - **#3: `RunStore.update()` on a missing run raised `OptimisticLockError`.** The update
