@@ -45,8 +45,11 @@ running 2
 ```
 
 `RunStore.update(record)` writes only if the stored `version` still equals
-`record.version`, increments it, and raises `OptimisticLockError` otherwise.
-`set_status` is a `get` followed by `update`.
+`record.version`, and increments it. If the run doesn't exist it raises
+`RecordNotFoundError`, as `JobStore.update` and `set_status` do; if its version
+has moved on it raises `OptimisticLockError`. Through 0.1.0 a missing run also
+raised `OptimisticLockError` (#3). `set_status` is a `get` followed by `update`.
+Both errors subclass `SqlStoreError`.
 
 `create_all()` is a development bootstrap. There are no migrations (no Alembic);
 manage schema changes yourself in production.
