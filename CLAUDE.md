@@ -36,8 +36,29 @@ The async tests use `sqlite+aiosqlite:///:memory:` and need `aiosqlite` (in the
 `[async]` and `[dev]` extras). A `ModuleNotFoundError: aiosqlite` means the extra is
 missing, not a bug.
 
-**There is no CI in this repo.** A local run is the only check before merge. Ruff is not
-configured or enforced here, and is not clean today (one unused import in `orm.py`).
+Ruff is not configured or enforced here, and is not clean today (one unused import in
+`orm.py`); it is not a gate.
+
+**The tests can run against any database.** `NODUS_STORE_SQL_TEST_URL` (sync) and
+`NODUS_STORE_SQL_TEST_ASYNC_URL` (async) select one; unset, each test gets a fresh
+in-memory SQLite. When set, `build_store()` drops and recreates the tables per test, so
+point them only at a throwaway database. PostgreSQL 18 runs locally as a Windows service,
+but its credentials aren't recorded here; CI's `postgres` job is the PostgreSQL check.
+
+**CI** (`.github/workflows/ci.yml`, since 2026-12-06) has two jobs:
+- **`test`**, the required status check on `main` (branches up to date, applied to
+  admins). It runs:
+  - pytest on Python 3.11, 3.12 and 3.13 (SQLite);
+  - pytest against `sqlalchemy==2.0.0`, the floor (installs now get 2.1);
+  - the build, `twine check`, and `.github/wheel_smoke.py` against the wheel installed
+    with `[async]`. The smoke test runs both README examples.
+
+  If the job is renamed, the protection rule has to change with it.
+- **`postgres`**, not required: the same suite against a `postgres:16` service, sync
+  through `postgresql+psycopg` and async through `postgresql+psycopg_async`.
+
+There is no `dependents` job: no first-party package depends on this one. On
+2026-12-06: 47 passed on SQLAlchemy 2.1.10, on 2.0.0, and on persistent SQLite files.
 
 ## Version
 
@@ -48,26 +69,27 @@ package and no test that pins it.
 
 1. Bump `pyproject.toml`; run the suite.
 2. PR to `main` and merge it.
-3. Clear `dist/` (it holds older builds), then `python -m build` from a clean tree and
-   `python -m twine check dist/*`.
+3. Build from a clean `git worktree` of the merged `main` into a scratch directory:
+   `python -m build` → `python -m twine check`. Update `CHANGELOG.md` (`[Unreleased]` →
+   `[X.Y.Z] — date`) and the README status line in the release PR.
 4. `python -m twine upload dist/nodus_store_sql-X.Y.Z*` (account-scoped token in
    `~/.pypirc`). **Never write a token into any file in any repo.**
-5. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds.
+5. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds. 0.1.0
+   has neither.
 6. `pip install nodus-store-sql==X.Y.Z` in a fresh venv to confirm. PyPI's JSON API and
    simple index lag for minutes after an upload; that is not a failed upload.
 
 ## Repo mechanics
 
-- **Default branch is `main`, and it requires a PR.** `origin/master` also exists: its two
-  extra commits (`llms.txt` and a README status line) were carried onto `main`, corrected,
-  by the `docs-sweep` PR, so it holds nothing `main` lacks once that merges, and a checkout
-  may still be sitting on `master`. The language repo's notes still say "branch `master`".
-  Branch from `origin/main`; do not delete `master` without asking the user.
+- **Default branch is `main`, and it is protected** (since 2026-12-06): a PR, the `test`
+  check and an up-to-date branch are required, for admins too. An old `master` branch no
+  longer exists on GitHub (checked 2026-12-06); the language repo's notes may still say
+  "branch `master`".
 - Branch, PR, the user merges. Commit with the
   `Co-Authored-By: Claude <model you are running> <noreply@anthropic.com>` trailer.
 - A commit or PR body with `fix`/`close`/`resolve` before `#N` closes issue N on merge,
   even after "not". Only use them for issues the change resolves.
-- There is no `CHANGELOG.md`.
+- `CHANGELOG.md` (since 2026-12-06): entries go in `[Unreleased]` in the same PR as the change.
 - `Session Handoff Summary.md` at the root is gitignored: local notes on where work
   stopped, replaced each session, never committed.
 - Write files containing backslashes with the editor tools, not shell heredocs.

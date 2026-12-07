@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
@@ -14,14 +15,24 @@ from nodus_store_sql import (
     SqlStore,
     SqlStoreConfig,
 )
+from nodus_store_sql.orm import Base
 
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+# A fresh in-memory SQLite database per test by default. Set
+# NODUS_STORE_SQL_TEST_URL to run the suite against another database (CI's
+# `postgres` job does); its tables are then dropped and recreated per test, so
+# every test still starts empty.
+TEST_URL = os.environ.get("NODUS_STORE_SQL_TEST_URL")
+
+
 def build_store() -> SqlStore:
-    store = SqlStore(SqlStoreConfig(database_url="sqlite:///:memory:"))
+    store = SqlStore(SqlStoreConfig(database_url=TEST_URL or "sqlite:///:memory:"))
+    if TEST_URL:
+        Base.metadata.drop_all(store.engine)
     store.create_all()
     return store
 

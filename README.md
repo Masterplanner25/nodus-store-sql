@@ -85,3 +85,46 @@ run-002 pending
 | `nodus_runs` | `RunStore` | Execution lifecycle with optimistic locking |
 | `nodus_events` | `EventStore` | Append-only audit trail; records carry `parent_event_id` and `sequence_index` |
 | `nodus_jobs` | `JobStore` | Background job queue with atomic claiming (`claim_pending`) |
+
+## Compatibility
+
+What code and databases depend on:
+- **The record types** (`RunRecord`, `EventRecord`, `JobRecord`): their fields and
+  positional order, since callers construct them positionally.
+- **The store methods and their errors**: `SqlStore` / `AsyncSqlStore`, `.runs`,
+  `.events`, `.jobs`, and when `RecordNotFoundError` and `OptimisticLockError` are
+  raised.
+- **The table schemas** (`nodus_runs`, `nodus_events`, `nodus_jobs`). Existing
+  databases hold these tables, and there are no migrations, so a schema change
+  needs one written by hand.
+
+**What counts as breaking:**
+
+| Change | Effect on existing code | Kind |
+|---|---|---|
+| A record field removed, renamed or reordered | Construction and reads break | Breaking |
+| A store method or error removed or renamed, or a different error raised | Callers' handling breaks | Breaking |
+| A column removed, renamed or retyped, or a new non-nullable column | Existing databases no longer match | Breaking |
+| A new nullable column, record field with a default, or method | None (existing databases need the column added) | Compatible, noted in the CHANGELOG |
+
+Before 1.0, a compatible change takes a patch release and a breaking change a
+minor release (0.x → 0.x+1). A breaking change's CHANGELOG entry opens by saying
+what breaks.
+
+## Tests
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+```
+
+The suite runs against a fresh in-memory SQLite database per test. To run it
+against another database, set `NODUS_STORE_SQL_TEST_URL` (sync) and
+`NODUS_STORE_SQL_TEST_ASYNC_URL` (async), and install the driver; the tables are
+dropped and recreated per test, so use a throwaway database. CI runs it against
+SQLite, SQLAlchemy 2.0.0 (the floor), and PostgreSQL 16.
+
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and
+[CHANGELOG.md](CHANGELOG.md). MIT — see [LICENSE](LICENSE).
