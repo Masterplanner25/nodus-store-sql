@@ -7,10 +7,26 @@ name = "nodus-store-sql"
 version = "0.1.0"
 description = "SQLAlchemy-backed persistence adapters for Nodus runs, events, and jobs"
 authors = [{ name = "Shawn Knight" }]
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["sqlalchemy>=2.0"]
+keywords = ["nodus", "sqlalchemy", "persistence", "job-queue", "event-store", "asyncio"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
 
 [project.optional-dependencies]
 async = ["sqlalchemy[asyncio]>=2.0", "aiosqlite>=0.19"]
@@ -19,12 +35,17 @@ dev = ["pytest>=7", "pytest-asyncio", "aiosqlite>=0.19", "sqlalchemy[asyncio]>=2
 [project.urls]
 Homepage = "https://github.com/Masterplanner25/nodus-store-sql"
 Repository = "https://github.com/Masterplanner25/nodus-store-sql"
+Changelog = "https://github.com/Masterplanner25/nodus-store-sql/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Masterplanner25/nodus-store-sql/issues"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+nodus_store_sql = ["py.typed"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
