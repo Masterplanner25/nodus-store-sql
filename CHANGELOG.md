@@ -7,6 +7,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+---
+
+## [0.2.0] — 2026-12-06
+
 **`runs.update()` on a missing run raises a different error** (#3):
 `RecordNotFoundError` instead of `OptimisticLockError`. Code that caught
 `OptimisticLockError` for that case should catch `RecordNotFoundError`; code that
@@ -73,4 +77,5 @@ nodus-lang repo. `SqlStore` and `AsyncSqlStore` over SQLAlchemy 2.0, with `RunSt
 `nodus_events` and `nodus_jobs`. `create_all()` is a development bootstrap; there are
 no migrations.
 
+[0.2.0]: https://github.com/Masterplanner25/nodus-store-sql/releases/tag/v0.2.0
 [0.1.0]: https://pypi.org/project/nodus-store-sql/0.1.0/

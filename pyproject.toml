@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nodus-store-sql"
-version = "0.1.0"
+version = "0.2.0"
 description = "SQLAlchemy-backed persistence adapters for Nodus runs, events, and jobs"
 authors = [{ name = "Shawn Knight" }]
 license = "MIT"

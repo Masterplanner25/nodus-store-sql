@@ -6,7 +6,8 @@ Fixes go into a new release of the latest minor version. They are not backported
 
 | Version | Supported |
 |---|---|
-| 0.1.x | Yes |
+| 0.2.x | Yes |
+| 0.1.x | No: on SQLite, a datetime not in UTC is stored as the wrong instant (#4), and `runs.update()` on a missing run raises the wrong error (#3) |
 
 ## Reporting a vulnerability
 

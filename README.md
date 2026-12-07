@@ -1,6 +1,6 @@
 # nodus-store-sql
 
-> **Status:** v0.1.0 — published on [PyPI](https://pypi.org/project/nodus-store-sql/).
+> **Status:** v0.2.0 — published on [PyPI](https://pypi.org/project/nodus-store-sql/).
 
 SQLAlchemy-backed persistence adapters for Nodus runs, events, and jobs.
 
