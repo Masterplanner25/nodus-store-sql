@@ -80,6 +80,10 @@ class RunStore:
             result = session.execute(stmt)
             if result.rowcount != 1:
                 session.rollback()
+                # No row matched: either the run doesn't exist, or its version
+                # moved on. Through 0.1.0 both raised OptimisticLockError (#3).
+                if session.get(RunModel, record.run_id) is None:
+                    raise RecordNotFoundError(f"Unknown run {record.run_id!r}")
                 raise OptimisticLockError(f"Run {record.run_id!r} failed optimistic version check.")
             session.commit()
         return replace(record, version=new_version, updated_at=now)

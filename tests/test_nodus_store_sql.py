@@ -82,6 +82,16 @@ def test_stale_run_update_raises() -> None:
         store.runs.update(replace(current, status="completed"))
 
 
+def test_run_update_on_a_missing_run_raises_record_not_found() -> None:
+    # #3: through 0.1.0 this raised OptimisticLockError, like a lost race, while
+    # JobStore.update and RunStore.set_status raised RecordNotFoundError.
+    store = build_store()
+    ghost = RunRecord("ghost", "flow", "pending", None, None, None, None, None, 1, utcnow(), utcnow())
+    with pytest.raises(RecordNotFoundError, match="ghost"):
+        store.runs.update(ghost)
+    assert store.runs.get("ghost") is None
+
+
 def test_event_append_and_list_order() -> None:
     store = build_store()
     e1 = EventRecord("e1", "step.started", {"a": 1}, "flow", "r1", "t1", "c1", None, 1, utcnow())

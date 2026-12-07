@@ -7,6 +7,23 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+**`runs.update()` on a missing run raises a different error** (#3):
+`RecordNotFoundError` instead of `OptimisticLockError`. Code that caught
+`OptimisticLockError` for that case should catch `RecordNotFoundError`; code that
+catches their base, `SqlStoreError`, is unaffected. Under the README's Compatibility
+rules, a different error makes the next release a minor (0.2.0).
+
+### Fixed
+
+- **#3: `RunStore.update()` on a missing run raised `OptimisticLockError`.** The update
+  is `UPDATE ... WHERE run_id = ? AND version = ?`, and any `rowcount != 1` was treated
+  as a lost race, so "no such run" read as "someone else updated it". A caller retrying
+  on `OptimisticLockError` would re-read `None` and have to special-case it. Meanwhile
+  `JobStore.update()` and `RunStore.set_status()` raised `RecordNotFoundError` for a
+  missing record. Now, when no row matches, the same session checks whether the run
+  exists, and raises `RecordNotFoundError` if it doesn't. The success path is
+  unchanged: one `UPDATE`. The same applies to `AsyncRunStore.update()`.
+
 ### Added
 
 - **`LICENSE`.** `pyproject.toml` always said MIT, but the repository had no license

@@ -86,6 +86,14 @@ async def test_async_stale_run_update_raises() -> None:
         await store.runs.update(replace(current, status="completed"))
 
 
+async def test_async_run_update_on_a_missing_run_raises_record_not_found() -> None:
+    # #3: through 0.1.0 this raised OptimisticLockError, like a lost race.
+    store = await build_store()
+    with pytest.raises(RecordNotFoundError, match="ghost"):
+        await store.runs.update(make_run("ghost"))
+    assert await store.runs.get("ghost") is None
+
+
 async def test_async_run_set_status() -> None:
     store = await build_store()
     await store.runs.create(make_run("ar3"))
